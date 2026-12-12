@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Farmer Dashboard{% endblock %}
+{% block content %}
+{% if imported %}<div class="toast" role="status">New PSA dataset imported. Forecasts and volatility have been updated.</div>{% endif %}
+<header class="topbar">
+ <div><h1 class="brand-heading"><img class="brand-lockup" src="{{ url_for('static', filename='brand/logo-horizontal-reversed.svg') }}" width="306" height="64" alt="Palay FarmGate — Pangasinan Price &amp; Swing Outlook"></h1></div>
+ <div class="top-actions"><span class="asof" title="Last available PSA observation">Latest data: {{ checks.last_month }}</span><a class="report-button" href="{{ url_for('download_briefing') }}">↓ Download price outlook</a><div class="language-switch" role="group" aria-label="Language">
+ <button class="lang-btn active" data-lang="EN" type="button">English</button><button class="lang-btn" data-lang="TL" type="button">Tagalog</button><button class="lang-btn" data-lang="ILO" type="button">Ilocano</button></div></div>
+</header>
+
+<section id="overview" class="summary-grid">
+ <article class="volatility-card">
+  <div class="card-top"><span data-i18n="volatility">Price volatility</span><span class="status-pill {% if vol.latest_alert or vol.next_alert %}danger{% else %}warning{% endif %}">{% if vol.latest_alert or vol.next_alert %}<i></i><span data-i18n="unstable">Unstable</span>{% else %}<i></i><span data-i18n="normal">Normal</span>{% endif %}</span></div>
+  <div class="vol-number">{{ "%.2f"|format(vol.latest) }} <small>₱/kg</small></div>
+  <p data-i18n="volCaption">Prices may rise or fall quickly.</p>
+  <div class="card-foot"><span data-i18n="nextMonthSwing">Expected next-month swing</span><strong>±₱{{ "%.2f"|format(vol.next_month) }}/kg</strong></div>
+ </article>
+ <article class="metric-card"><span data-i18n="currentPrice">Latest reported price</span><strong>₱{{ "%.2f"|format(latest_price) }}</strong><small>PHP / kg</small></article>
+ <article class="metric-card"><span><span data-i18n="monthlyRange">Forecast range</span> · {{ forecast[0].date | month }}</span><strong>₱{{ "%.2f"|format(forecast[0].lower) }} – ₱{{ "%.2f"|format(forecast[0].upper) }}</strong><small data-i18n="perKg">per kg</small></article>
+</section>
+
+<section id="outlook" class="section-panel">
+ <div class="section-heading"><div><h2 data-i18n="outlook">Three-month outlook</h2><p data-i18n="outlookHelp">Model estimates based on historical monthly prices.</p></div></div>
+ <div class="outlook-grid">
+ {% for f in forecast %}
+ <article class="outlook-card"><div class="card-top"><h3>{{ f.date | month }}</h3><span class="mini-status">{{ "1" if loop.first else loop.index }} <span data-i18n="monthLabel">month</span></span></div>
+ <strong>₱{{ "%.2f"|format(f.price) }}</strong><small><span data-i18n="expectedVolatility">Expected volatility</span>: ±₱{{ "%.2f"|format(f.volatility) }} / kg</small>
+ <div class="range-line"><span data-i18n="expectedRange">Expected price range</span><b>₱{{ "%.2f"|format(f.lower) }} – ₱{{ "%.2f"|format(f.upper) }}</b></div></article>
+ {% endfor %}
+ </div>
+</section>
+
+
+<section id="forecast-chart" class="section-panel">
+ <div class="section-heading chart-heading"><div><h2 data-i18n="chartTitle">Pangasinan palay farmgate price</h2><p data-i18n="chartSubtitle">Monthly PSA observations and three-month forecast (₱/kg)</p></div>
+ <div id="rangeChips" class="range-switch" role="group" aria-label="Chart time range">
+ <button type="button" data-range="1Y">1Y</button><button type="button" data-range="3Y">3Y</button><button type="button" data-range="5Y" class="active">5Y</button><button type="button" data-range="All">All</button></div></div>
+ <div class="chart-legend"><span><i class="legend-history"></i><span data-i18n="historical">Historical price</span></span><span><i class="legend-forecast"></i><span data-i18n="forecast">Forecast</span></span><span><i class="legend-band"></i><span data-i18n="uncertainty">Forecast uncertainty range</span></span></div>
+ <div id="history-chart" class="chart tall dark-chart"></div>
+ <p class="hint" data-i18n="chartNote">The solid line shows recorded prices. The dashed line shows the forecast; the shaded area shows its 95% range.</p>
+</section>
+
+<section id="calculator" class="section-panel calculator-section">
+ <div class="section-heading"><div><h2 data-i18n="calculatorTitle">Palay Income Estimate Calculator</h2><p data-i18n="calculatorHelp">Estimate your harvest value using the expected price and likely range for any of the next 3 months.</p></div></div>
+ <div class="calculator-layout">
+  <div class="calculator-input">
+   <span class="calc-label" data-i18n="expectedPriceFor">Expected price for</span>
+   <div class="calc-months" role="group" aria-label="Forecast month">
+   {% for f in forecast %}<button type="button" class="calc-month{% if loop.first %} active{% endif %}" data-price="{{ f.price }}" data-lower="{{ f.lower }}" data-upper="{{ f.upper }}">{{ f.date | month }}</button>{% endfor %}
+   </div>
+   <div class="calculator-assumption">
+    <span data-i18n="expectedPrice">Expected price</span><strong id="calc-price">₱{{ "%.2f"|format(forecast[0].price) }} / kg</strong>
+    <span data-i18n="likelyRange">Likely range</span><strong id="calc-range">₱{{ "%.2f"|format(forecast[0].lower) }} – ₱{{ "%.2f"|format(forecast[0].upper) }} / kg</strong>
+   </div>
+   <label for="palay-kg" class="calc-label"><span data-i18n="palayAmount">Palay amount</span> <span class="unit">(kg)</span></label>
+   <input id="palay-kg" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 500">
+  </div>
+  <div class="calculator-results" aria-live="polite">
+   <span class="calc-eyebrow" data-i18n="estimatedValue">Estimated value at expected price</span><strong class="calc-main" id="calc-current">₱0.00</strong>
+   <div class="calc-range"><div><span data-i18n="lowerEstimate">Lower estimate</span><strong id="calc-lower">₱0.00</strong></div><div><span data-i18n="upperEstimate">Upper estimate</span><strong id="calc-upper">₱0.00</strong></div></div>
+   <p class="calc-swing"><span data-i18n="possibleSwing">Possible total swing</span>: <strong id="calc-swing">±₱0.00</strong></p>
+  </div>
+ </div>
+ <p class="hint" data-i18n="calculatorNote">Based on a forecast month, not the current market price. This is an estimate, not a guaranteed buying or selling price; actual prices may differ.</p>
+</section>
+
+<section id="volatility" class="section-panel">
+ <div class="section-heading"><div><h2 data-i18n="volHistory">Volatility and alerts</h2><p data-i18n="volHelp">The alert level is based on the 80th percentile of historical volatility.</p></div></div>
+ <div id="vol-chart" class="chart"></div>
+ <p class="hint"><span data-i18n="modelInUse">Model in use</span>: GARCH(1,1)</p>
+</section>
+<section id="seasonal" class="section-panel">
+ <div class="section-heading"><div><h2 data-i18n="seasonal">Seasonal comparison</h2><p data-i18n="seasonalHelp">Compare each month with its five-year average.</p></div></div>
+ <div class="two-col"><div><h3 data-i18n="price">Price</h3><div id="seasonal-price-chart" class="chart"></div></div><div><h3 data-i18n="volatility">Volatility</h3><div id="seasonal-vol-chart" class="chart"></div></div></div>
+</section>
+{% endblock %}

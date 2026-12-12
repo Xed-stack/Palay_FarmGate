@@ -1,0 +1,9 @@
+Flask>=3.0
+pandas>=2.2
+numpy>=1.26
+statsmodels>=0.14
+arch>=7.0
+plotly>=5.20
+matplotlib>=3.8
+reportlab>=4.0
+pytest>=8.0

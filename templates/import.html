@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Import PSA dataset{% endblock %}
+{% block content %}
+<div id="import-loader" class="import-loader" role="status" aria-live="polite" hidden>
+ <div class="loader-card"><span class="loader-spinner" aria-hidden="true"></span><p id="import-loader-text">Importing… Please Wait.</p></div>
+</div>
+<div class="page-header">
+  <div class="top-actions"><div class="language-switch" role="group" aria-label="Language">
+   <button class="lang-btn active" data-lang="EN" type="button">English</button><button class="lang-btn" data-lang="TL" type="button">Tagalog</button><button class="lang-btn" data-lang="ILO" type="button">Ilocano</button>
+  </div></div>
+  <h1 data-i18n="importTitle">Import a PSA farmgate-price dataset</h1>
+  <p class="lead" data-i18n="importLead">Upload the raw PSA Cereals CSV. The series is always Pangasinan palay, Other Variety. The notebook cleaning steps are applied, models are rebuilt, and you return to the dashboard with a notification.</p>
+</div>
+
+{% if error %}
+<section>
+  <h2>{{ icon("alert") }}Import rejected</h2>
+  <p><span class="state todo">{{ error }}</span></p>
+  <p class="hint">The active dataset was not changed. Fix the source file and try again.</p>
+</section>
+{% endif %}
+
+<section>
+  <h2>{{ icon("alert") }}<span data-i18n="importNoData">No dataset yet?</span></h2>
+  <div class="psa-help">
+   <a class="psa-button" href="https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2M__NFG/?rxid=4a6c56f8-babb-4842-abfc-1e2c4dfab79e&amp;tablelist=true" target="_blank" rel="noopener noreferrer" data-i18n="importPsaButton">Open PSA OpenSTAT ↗</a>
+   <p class="psa-tip" data-i18n="importTip">Tip: Use this button when you do not have a PSA file yet. It opens the PSA OpenSTAT table in a new tab. Download the CSV, then upload it below.</p>
+  </div>
+</section>
+
+<section>
+  <h2>{{ icon("check") }}<span data-i18n="importUpload">Upload and clean</span></h2>
+  <form class="import-form" action="{{ url_for('upload_page') }}" method="post" enctype="multipart/form-data">
+    <label for="file" data-i18n="importFileLabel">PSA CSV file</label>
+    <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+    <p><button type="submit" data-i18n="importSubmit">Import and rebuild models</button></p>
+  </form>
+  <p class="hint" data-i18n="importHint">Annual columns, the '..' placeholder and unreleased months are handled exactly as in Data_Prep.ipynb. Gaps, duplicate months and non-positive prices are rejected rather than silently filled.</p>
+</section>
+
+<section>
+  <h2>{{ icon("calendar") }}<span data-i18n="importActive">Currently active dataset</span></h2>
+  <table>
+    <thead><tr><th data-i18n="importItem">Item</th><th data-i18n="importValue">Value</th></tr></thead>
+    <tbody>
+      <tr><td data-i18n="importFile">File</td><td>{{ source.file if source else '—' }}</td></tr>
+      <tr><td data-i18n="importPrepared">Prepared from</td><td>{{ source.source if source else '—' }}</td></tr>
+      <tr><td data-i18n="importImported">Imported</td><td>{{ source.imported_at if source and source.imported_at else 'bundled dataset' }}</td></tr>
+      <tr><td data-i18n="importProvince">Province / commodity</td><td>Pangasinan / Palay Other Variety</td></tr>
+      <tr><td data-i18n="importObservations">Observations</td><td>{{ source.observations if source else '—' }}</td></tr>
+      <tr><td data-i18n="importPeriod">Period</td><td>{{ source.first_month if source else '—' }} to {{ source.last_month if source else '—' }}</td></tr>
+    </tbody>
+  </table>
+  <p><a href="{{ url_for('dashboard') }}" data-i18n="importBack">Back to the dashboard</a></p>
+</section>
+{% endblock %}

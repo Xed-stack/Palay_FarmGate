@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Palay Price Watch{% endblock %} | Pangasinan</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{{ page }}">
+<div class="app-shell">
+<aside class="rail" aria-label="Primary navigation">
+ <a class="rail-brand" href="{{ url_for('dashboard') }}" title="Palay FarmGate">
+  <img class="rail-brand-icon" src="{{ url_for('static', filename='brand/logo-mark.svg') }}" width="40" height="40" alt="" aria-hidden="true"><span class="rail-brand-name">Palay FarmGate</span>
+ </a>
+ <nav>
+  <a href="{{ url_for('dashboard') }}#overview" data-nav="overview"{% if page == 'dashboard' %} class="active"{% endif %}><span class="rail-icon">▦</span><span class="rail-label">Overview</span></a>
+  <a href="{{ url_for('dashboard') }}#outlook" data-nav="outlook"><span class="rail-icon">◷</span><span class="rail-label">Outlook</span></a>
+  <a href="{{ url_for('dashboard') }}#forecast-chart" data-nav="forecast-chart"><span class="rail-icon">⌁</span><span class="rail-label">Price chart</span></a>
+  <a href="{{ url_for('dashboard') }}#calculator" data-nav="calculator"><span class="rail-icon">₱</span><span class="rail-label">Calculator</span></a>
+  <a href="{{ url_for('dashboard') }}#volatility" data-nav="volatility"><span class="rail-icon">↝</span><span class="rail-label">Volatility</span></a>
+  <a href="{{ url_for('dashboard') }}#seasonal" data-nav="seasonal"><span class="rail-icon">❉</span><span class="rail-label">Seasonal</span></a>
+  <a href="{{ url_for('upload_page') }}" data-nav="import"{% if page == 'import' %} class="active"{% endif %}><span class="rail-icon">⬇</span><span class="rail-label">Import data</span></a>
+  <a class="rail-secondary" href="{{ url_for('download_report') }}" title="Technical model performance report"><span class="rail-icon">▤</span><span class="rail-label">Model performance</span></a>
+ </nav>
+</aside>
+<main class="main-content"><div class="dashboard-wrap">
+{% block content %}{% endblock %}
+<footer class="site-footer"><span data-i18n="sourceFooter">Source: Philippine Statistics Authority (PSA), Farmgate Prices of Palay (Dry), Pangasinan. Forecasts are estimates from past patterns and are not guaranteed prices.</span></footer>
+</div></main></div>
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/nav.js') }}"></script>
+{% if page == "dashboard" %}<script src="{{ url_for('static', filename='js/palay-calculator.js') }}"></script>{% endif %}
+{% if page in ["dashboard", "import"] %}<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>{% endif %}
+{% if page == "import" %}<script src="{{ url_for('static', filename='js/import-loader.js') }}"></script>{% endif %}
+</body></html>

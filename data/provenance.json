@@ -1,0 +1,36 @@
+{
+  "file": "palay_active.csv",
+  "source": "PSA OpenSTAT farmgate prices, uploaded file",
+  "sha256": "730f03f789e846043ebbb5eae5f82a49b6dad20526a0c3d0cf5f96a69d2b19f3",
+  "imported_at": "2026-12-09T18:48:18",
+  "province": "Pangasinan",
+  "commodity": "Palay [Paddy] Other Variety, dry (conv. to 14% mc)",
+  "units": "PHP per kg",
+  "steps": [
+    "Skipped the title row and read every field as text.",
+    "Removed leading dots and whitespace from Geolocation.",
+    "Reshaped year/month columns into one row per Geolocation, Commodity and month.",
+    "Dropped columns whose period label contains 'Annual'.",
+    "Converted the PSA missing-value token \"..\" to a true missing value.",
+    "Parsed period labels with the \"%Y %B\" format.",
+    "Kept only the selected province and commodity series.",
+    "Dropped months that PSA has not released yet.",
+    "Checked for duplicate months, gaps and non-positive prices."
+  ],
+  "rows_read": 666,
+  "locations_in_file": 111,
+  "commodities_in_file": 6,
+  "annual_columns_dropped": 17,
+  "unreleased_months": [
+    "2026-11",
+    "2026-12"
+  ],
+  "observations": 202,
+  "first_month": "2010-01",
+  "last_month": "2026-10",
+  "missing_months": [],
+  "duplicate_months": 0,
+  "min_price": 14.17,
+  "max_price": 30.84,
+  "note": "Cleaned from a raw PSA CSV with the Data_Prep.ipynb steps."
+}
